@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Hari Ibu, Mamah Ila</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Great Vibes, dan Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rosepastel: '#f9e6e9',
+                        roseaccent: '#d47488',
+                        rosedeep: '#b8536a',
+                        creamwarm: '#fdf8f3',
+                        goldsoft: '#d4af37',
+                        goldlight: '#f3e5ab',
+                        inksoft: '#4a3b3c',
+                    },
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar belakang lembut dengan tekstur gradasi */
+        body {
+            background-color: #fdf8f3;
+            background-image:
+                radial-gradient(at 0% 0%, #f9e6e9 0px, transparent 50%),
+                radial-gradient(at 100% 100%, #faeae2 0px, transparent 50%),
+                radial-gradient(at 50% 50%, #ffffff 0px, transparent 70%);
+            background-attachment: fixed;
+            color: #4a3b3c;
+            overflow-x: hidden;
+        }
+
+        /* Animasi melayang lembut untuk kartu & elemen dekoratif */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        .animate-float {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        /* Animasi partikel hati / kelopak bunga jatuh/melayang */
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.8; }
+            100% {
+                transform: translateY(110vh) translateX(60px) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        .floating-particle {
+            position: fixed;
+            top: -50px;
+            pointer-events: none;
+            z-index: 50;
+            animation: petalFall linear forwards;
+        }
+
+        /* Animasi ledakan hati saat klik Peluk Virtual */
+        @keyframes burstUp {
+            0% {
+                transform: translate(0, 0) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        .burst-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: burstUp 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* Efek Polaroid */
+        .polaroid-frame {
+            background: #ffffff;
+            padding: 14px 14px 48px 14px;
+            box-shadow: 0 18px 38px -10px rgba(184, 83, 106, 0.18), 0 4px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .polaroid-frame:hover {
+            transform: translateY(-6px) rotate(0deg) !important;
+            box-shadow: 0 24px 45px -10px rgba(184, 83, 106, 0.25);
+        }
+
+        /* Efek Flip Card 3D untuk Kartu Ucapan Pendek */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Animasi Amplop Surat */
+        .letter-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+        }
+        .letter-content.open {
+            max-height: 1200px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-rosepastel selection:text-rosedeep">
+
+    <!-- Wadah untuk efek toast / pesan balasan manis (tanpa alert) -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none w-[90%] max-w-md flex flex-col items-center gap-2"></div>
+
+    <!-- Navigasi Mengambang Halus -->
+    <nav class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl bg-white/75 backdrop-blur-md border border-goldsoft/25 rounded-full px-5 py-2.5 shadow-sm flex items-center justify-between">
+        <a href="#beranda" class="font-script text-2xl text-rosedeep hover:opacity-80 transition">Mamah Ila</a>
+        <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium text-inksoft/80">
+            <a href="#galeri" class="hover:text-rosedeep transition">Galeri</a>
+            <a href="#doa" class="hover:text-rosedeep transition">Doa & Cinta</a>
+            <a href="#surat" class="hover:text-rosedeep transition">Surat</a>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- 1. BAGIAN HERO (UTAMA)                     -->
+    <!-- ========================================== -->
+    <header id="beranda" class="relative min-h-screen flex flex-col items-center justify-center px-6 pt-24 pb-16 text-center overflow-hidden">
+        <!-- Ornamen lingkar cahaya pastel -->
+        <div class="absolute top-20 left-10 w-56 h-56 bg-rosepastel rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+        <div class="absolute bottom-20 right-10 w-64 h-64 bg-goldlight/60 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
+            <!-- Badge kecil -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-goldsoft/30 text-rosedeep text-xs sm:text-sm tracking-wide uppercase mb-6 shadow-sm">
+                <svg class="w-4 h-4 text-roseaccent" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>Untuk Wanita Terhebat di Dunia</span>
+            </div>
+
+            <!-- Judul Utama -->
+            <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold text-inksoft leading-tight tracking-tight mb-3">
+                Selamat Hari Ibu,
+            </h1>
+            <p class="font-script text-6xl sm:text-7xl lg:text-8xl text-rosedeep drop-shadow-sm mb-6 animate-float">
+                Mamah Ila
+            </p>
+
+            <!-- Subjudul Ucapan Manis -->
+            <p class="text-base sm:text-lg text-inksoft/80 max-w-xl leading-relaxed mb-10 font-light">
+                Terima kasih sudah menjadi rumah paling hangat, sumber doa yang tak pernah putus, dan alasan di balik setiap senyum dan kekuatan kami setiap hari.
+            </p>
+
+            <!-- Tombol Interaktif Hero -->
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                <button id="btn-buka-pesan" class="group relative inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-rosedeep to-roseaccent text-white font-medium shadow-lg shadow-rosedeep/25 hover:shadow-xl hover:shadow-rosedeep/35 hover:-translate-y-0.5 active:scale-95 transition-all duration-300">
+                    <span>Buka Pesan Spesial</span>
+                    <svg class="w-5 h-5 group-hover:translate-y-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                    </svg>
+                </button>
+
+                <button onclick="taburCinta(event)" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-white/90 text-rosedeep border border-roseaccent/30 font-medium shadow-sm hover:bg-rosepastel/60 active:scale-95 transition-all duration-300">
+                    <span>Tabur Cinta</span>
+                    <span class="text-lg">🌸</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 2. GALERI FOTO KHUSUS MAMAH ILA            -->
+    <!-- ========================================== -->
+    <section id="galeri" class="relative py-20 px-6 max-w-5xl mx-auto">
+        <div class="text-center mb-14">
+            <span class="font-script text-3xl text-roseaccent block mb-1">Potret Kenangan</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-inksoft">Momen Berharga Bersama Mamah Ila</h2>
+            <p class="text-sm sm:text-base text-inksoft/70 mt-3 max-w-lg mx-auto">
+                Klik tombol <strong>Ganti / Upload Foto</strong> di bawah bingkai untuk menampilkan foto <span class="font-medium text-rosedeep">1000020471.jpg</span> dan <span class="font-medium text-rosedeep">1000009024.jpg</span> langsung dari perangkatmu.
+            </p>
+            <div class="w-20 h-0.5 bg-gradient-to-r from-transparent via-goldsoft to-transparent mx-auto mt-5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <!-- Polaroid 1 -->
+            <div class="flex flex-col items-center">
+                <div class="polaroid-frame rounded-xl w-full max-w-sm -rotate-2">
+                    <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-rosepastel/40 border border-rosepastel flex items-center justify-center group">
+                        <img id="preview-foto-1"
+                             src="https://placehold.co/600x800/f9e6e9/b8536a?text=Upload+Foto+1%0A(1000020471.jpg)"
+                             alt="Potret cantik Mamah Ila"
+                             class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        <!-- Tombol Upload Overlay -->
+                        <label for="input-foto-1" class="cursor-pointer absolute inset-0 bg-inksoft/0 group-hover:bg-inksoft/25 flex items-center justify-center transition-all duration-300">
+                            <span class="opacity-0 group-hover:opacity-100 bg-white/95 text-rosedeep text-xs font-medium px-4 py-2 rounded-full shadow-md transition-all transform translate-y-2 group-hover:translate-y-0">
+                                Pilih Foto 1 (1000020471.jpg)
+                            </span>
+                        </label>
+                    </div>
+                    <div class="mt-4 text-center px-2">
+                        <p class="font-script text-2xl text-rosedeep">Senyum Hangat Mamah</p>
+                        <p class="text-xs sm:text-sm text-inksoft/75 mt-1 leading-relaxed">
+                            Potret cantik Mamah Ila yang selalu hangat dan penuh senyuman, menenangkan hati di setiap waktu.
+                        </p>
+                    </div>
+                </div>
+                <!-- Input File 1 -->
+                <input id="input-foto-1" type="file" accept="image/*" class="hidden" onchange="muatFoto(this, 'preview-foto-1', 'Foto 1')">
+                <label for="input-foto-1" class="mt-5 cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-goldsoft/40 text-xs sm:text-sm font-medium text-inksoft hover:bg-rosepastel/50 hover:text-rosedeep shadow-sm transition">
+                    <svg class="w-4 h-4 text-roseaccent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Ganti / Upload Foto 1</span>
+                </label>
+            </div>
+
+            <!-- Polaroid 2 -->
+            <div class="flex flex-col items-center">
+                <div class="polaroid-frame rounded-xl w-full max-w-sm rotate-2">
+                    <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-creamwarm border border-goldlight/60 flex items-center justify-center group">
+                        <img id="preview-foto-2"
+                             src="https://placehold.co/600x800/fdf8f3/b8536a?text=Upload+Foto+2%0A(1000009024.jpg)"
+                             alt="Momen kebersamaan bersama Mamah Ila"
+                             class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        <!-- Tombol Upload Overlay -->
+                        <label for="input-foto-2" class="cursor-pointer absolute inset-0 bg-inksoft/0 group-hover:bg-inksoft/25 flex items-center justify-center transition-all duration-300">
+                            <span class="opacity-0 group-hover:opacity-100 bg-white/95 text-rosedeep text-xs font-medium px-4 py-2 rounded-full shadow-md transition-all transform translate-y-2 group-hover:translate-y-0">
+                                Pilih Foto 2 (1000009024.jpg)
+                            </span>
+                        </label>
+                    </div>
+                    <div class="mt-4 text-center px-2">
+                        <p class="font-script text-2xl text-rosedeep">Momen Penuh Kenangan</p>
+                        <p class="text-xs sm:text-sm text-inksoft/75 mt-1 leading-relaxed">
+                            Momen kebersamaan penuh kenangan bersama Mamah Ila yang akan selalu tersimpan indah di hati.
+                        </p>
+                    </div>
+                </div>
+                <!-- Input File 2 -->
+                <input id="input-foto-2" type="file" accept="image/*" class="hidden" onchange="muatFoto(this, 'preview-foto-2', 'Foto 2')">
+                <label for="input-foto-2" class="mt-5 cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-goldsoft/40 text-xs sm:text-sm font-medium text-inksoft hover:bg-rosepastel/50 hover:text-rosedeep shadow-sm transition">
+                    <svg class="w-4 h-4 text-roseaccent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Ganti / Upload Foto 2</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. KARTU UCAPAN PENDEK (INTERAKTIF FLIP)   -->
+    <!-- ========================================== -->
+    <section id="doa" class="py-20 px-6 max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+            <span class="font-script text-3xl text-roseaccent block mb-1">Ungkapan Hati</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-inksoft">Terima Kasih, Mamah</h2>
+            <p class="text-sm text-inksoft/70 mt-2">Ketuk atau klik setiap kartu untuk membuka pesan di baliknya</p>
+            <div class="w-20 h-0.5 bg-gradient-to-r from-transparent via-goldsoft to-transparent mx-auto mt-5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Kartu 1: Kesabaran -->
+            <div class="flip-card h-64" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front bg-white/90 border border-rosepastel shadow-md">
+                        <span class="text-4xl mb-4">🌷</span>
+                        <h3 class="font-serif text-xl font-semibold text-inksoft">Kesabaran</h3>
+                        <p class="text-xs text-roseaccent mt-2 tracking-wider uppercase">Klik untuk membaca</p>
+                    </div>
+                    <div class="flip-card-back bg-gradient-to-br from-rosepastel to-white border border-goldsoft/40 shadow-lg">
+                        <p class="text-sm text-inksoft leading-relaxed font-medium">
+                            "Terima kasih untuk kesabaran Mamah yang seluas samudra dalam mendidik, mendengarkan, dan memahami kami tanpa pernah lelah."
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 2: Kasih Sayang -->
+            <div class="flip-card h-64" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front bg-white/90 border border-rosepastel shadow-md">
+                        <span class="text-4xl mb-4">💗</span>
+                        <h3 class="font-serif text-xl font-semibold text-inksoft">Kasih Sayang</h3>
+                        <p class="text-xs text-roseaccent mt-2 tracking-wider uppercase">Klik untuk membaca</p>
+                    </div>
+                    <div class="flip-card-back bg-gradient-to-br from-rosepastel to-white border border-goldsoft/40 shadow-lg">
+                        <p class="text-sm text-inksoft leading-relaxed font-medium">
+                            "Pelukan dan perhatian Mamah adalah tempat paling aman di dunia. Kasih sayang Mamah tidak akan pernah tergantikan oleh apa pun."
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 3: Doa -->
+            <div class="flip-card h-64" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front bg-white/90 border border-rosepastel shadow-md">
+                        <span class="text-4xl mb-4">🤲</span>
+                        <h3 class="font-serif text-xl font-semibold text-inksoft">Doa Tulus</h3>
+                        <p class="text-xs text-roseaccent mt-2 tracking-wider uppercase">Klik untuk membaca</p>
+                    </div>
+                    <div class="flip-card-back bg-gradient-to-br from-rosepastel to-white border border-goldsoft/40 shadow-lg">
+                        <p class="text-sm text-inksoft leading-relaxed font-medium">
+                            "Setiap langkah baik kami hari ini adalah buah dari doa-doa tulus yang selalu Mamah langitkan di setiap sujud."
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 4: Kekuatan -->
+            <div class="flip-card h-64" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front bg-white/90 border border-rosepastel shadow-md">
+                        <span class="text-4xl mb-4">✨</span>
+                        <h3 class="font-serif text-xl font-semibold text-inksoft">Kekuatan</h3>
+                        <p class="text-xs text-roseaccent mt-2 tracking-wider uppercase">Klik untuk membaca</p>
+                    </div>
+                    <div class="flip-card-back bg-gradient-to-br from-rosepastel to-white border border-goldsoft/40 shadow-lg">
+                        <p class="text-sm text-inksoft leading-relaxed font-medium">
+                            "Mamah adalah pahlawan sejati kami. Ketegaran Mamah mengajarkan kami cara tersenyum dan bangkit di setiap keadaan."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4. SURAT SPESIAL DALAM AMPLOP              -->
+    <!-- ========================================== -->
+    <section id="surat" class="py-20 px-6 max-w-3xl mx-auto">
+        <div class="bg-white/90 backdrop-blur-sm border border-goldsoft/35 rounded-3xl p-8 sm:p-12 shadow-xl shadow-rosedeep/10 text-center relative overflow-hidden">
+            <!-- Dekorasi Sudut -->
+            <div class="absolute top-0 left-0 w-24 h-24 bg-rosepastel/60 rounded-br-full -z-0"></div>
+            <div class="absolute bottom-0 right-0 w-24 h-24 bg-goldlight/40 rounded-tl-full -z-0"></div>
+
+            <div class="relative z-10">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-rosepastel flex items-center justify-center shadow-inner text-rosedeep">
+                    <svg id="envelope-icon" class="w-8 h-8 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+
+                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-inksoft mb-2">Sepucuk Surat Untuk Mamah Ila</h2>
+                <p class="text-sm text-inksoft/70 mb-6">Sebuah pesan kecil yang mungkin jarang terucap secara langsung.</p>
+
+                <button id="btn-toggle-surat" onclick="bukaSurat()" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-rosedeep text-white text-sm font-medium shadow-md hover:bg-roseaccent active:scale-95 transition">
+                    <span id="label-btn-surat">Buka Amplop Surat</span>
+                    <span>💌</span>
+                </button>
+
+                <!-- Isi Surat yang Terbuka dengan Animasi -->
+                <div id="isi-surat" class="letter-content text-left mt-8">
+                    <div class="border-t border-b border-goldsoft/30 py-8 px-2 sm:px-6 space-y-4 text-inksoft/90 text-sm sm:text-base leading-relaxed font-light">
+                        <p class="font-serif italic text-lg text-rosedeep font-medium">Assalamu'alaikum, Mamah Ila tersayang...</p>
+                        <p>
+                            Di hari yang istimewa ini, kami hanya ingin mengucapkan terima kasih yang sebesar-besarnya atas segala hal yang sudah Mamah berikan selama ini. Terima kasih sudah merawat, menjaga, dan menyayangi kami dengan sepenuh hati tanpa pernah menghitung lelah.
+                        </p>
+                        <p>
+                            Maafkan kami jika selama ini masih sering membuat Mamah repot, khawatir, atau kurang pandai dalam mengungkapkan rasa sayang. Meski tidak selalu terucap setiap hari, percayalah bahwa Mamah adalah orang yang paling berharga dalam hidup kami.
+                        </p>
+                        <p>
+                            Doa terbaik kami selalu untuk Mamah Ila. Semoga Mamah selalu diberikan kesehatan yang prima, panjang umur yang penuh berkah, dilapangkan rezekinya, dan senantiasa berada dalam lindungan Allah SWT. Semoga senyum hangat Mamah selalu bersinar hari ini, esok, dan selamanya.
+                        </p>
+                        <p class="pt-4 font-serif text-right text-inksoft">
+                            Dengan sepenuh cinta,<br>
+                            <span class="font-script text-3xl text-rosedeep">Anak-anakmu tersayang</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 5. INTERAKSI PELUK VIRTUAL & FOOTER        -->
+    <!-- ========================================== -->
+    <footer class="py-16 px-6 text-center">
+        <div class="max-w-xl mx-auto bg-gradient-to-br from-rosepastel/80 to-white border border-goldsoft/30 rounded-3xl p-8 shadow-md">
+            <h3 class="font-serif text-2xl font-semibold text-inksoft mb-2">Kirim Pelukan Untuk Mamah</h3>
+            <p class="text-sm text-inksoft/75 mb-6">
+                Tekan tombol di bawah ini untuk mengirim pelukan virtual dan melihat pesan manis untuk Mamah Ila.
+            </p>
+            <button onclick="kirimPelukVirtual(event)" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-roseaccent to-rosedeep text-white font-medium shadow-lg shadow-rosedeep/25 hover:scale-105 active:scale-95 transition-all">
+                <span class="text-xl">🤗</span>
+                <span>Kirim Peluk Virtual</span>
+            </button>
+            <p id="hug-counter" class="text-xs text-rosedeep mt-4 font-medium">Sudah 0 pelukan hangat dikirim hari ini</p>
+        </div>
+
+        <p class="text-xs text-inksoft/50 mt-10 font-light">
+            Dibuat dengan penuh cinta & doa untuk Selamat Hari Ibu, Mamah Ila.
+        </p>
+    </footer>
+
+    <script>
+        // Variabel untuk menghitung jumlah pelukan virtual
+        let totalPelukan = 0;
+
+        // Daftar pesan balasan manis saat menekan Peluk Virtual / Tabur Cinta
+        const pesanManis = [
+            "Pelukan hangat terkirim untuk Mamah Ila! 🤗❤️",
+            "Sehat selalu ya, Mamah Ila tersayang! 🌸",
+            "Senyum Mamah adalah cahaya terbaik kami! ✨",
+            "Terima kasih sudah menjadi ibu terbaik di dunia! 🌷",
+            "Doa terbaik selalu menyertai setiap langkah Mamah! 🤲💗"
+        ];
+
+        /**
+         * Menampilkan toast pesan manis di bagian bawah layar (pengganti alert)
+         */
+        function tampilkanPesan(teks) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-white/95 backdrop-blur-md border border-roseaccent/40 text-inksoft px-5 py-3 rounded-full shadow-lg text-sm font-medium text-center transform translate-y-4 opacity-0 transition-all duration-300';
+            toast.textContent = teks;
+            container.appendChild(toast);
+
+            // Animasi masuk
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            // Hilangkan setelah 3 detik
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        /**
+         * Memuat foto yang dipilih pengguna menggunakan FileReader
+         */
+        function muatFoto(input, targetImgId, labelFoto) {
+            try {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imgEl = document.getElementById(targetImgId);
+                        imgEl.src = e.target.result;
+                        tampilkanPesan(`${labelFoto} Mamah Ila berhasil ditampilkan! Cantik sekali! ✨`);
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            } catch (err) {
+                tampilkanPesan('Maaf, foto belum dapat dimuat. Silakan coba lagi.');
+            }
+        }
+
+        /**
+         * Membuat partikel kelopak bunga / hati jatuh lembut dari atas
+         */
+        function buatPartikelJatuh(jumlah = 18) {
+            const simbol = ['🌸', '💗', '🌷', '✨', '💕', '🌺'];
+            for (let i = 0; i < jumlah; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'floating-particle select-none';
+                    el.textContent = simbol[Math.floor(Math.random() * simbol.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.fontSize = (Math.random() * 16 + 16) + 'px';
+                    el.style.animationDuration = (Math.random() * 3 + 4.5) + 's';
+                    document.body.appendChild(el);
+
+                    setTimeout(() => el.remove(), 8000);
+                }, i * 110);
+            }
+        }
+
+        /**
+         * Efek ledakan hati dari posisi klik tombol
+         */
+        function ledakanHati(x, y, jumlah = 14) {
+            const simbol = ['❤️', '💗', '🌸', '💕', '✨'];
+            for (let i = 0; i < jumlah; i++) {
+                const el = document.createElement('div');
+                el.className = 'burst-heart select-none';
+                el.textContent = simbol[Math.floor(Math.random() * simbol.length)];
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                el.style.fontSize = (Math.random() * 14 + 16) + 'px';
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 120 + 60;
+                const tx = Math.cos(angle) * velocity + 'px';
+                const ty = (Math.sin(angle) * velocity - 80) + 'px';
+                const rot = (Math.random() * 360 - 180) + 'deg';
+
+                el.style.setProperty('--tx', tx);
+                el.style.setProperty('--ty', ty);
+                el.style.setProperty('--rot', rot);
+
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1450);
+            }
+        }
+
+        /**
+         * Aksi tombol Hero "Buka Pesan Spesial"
+         */
+        document.getElementById('btn-buka-pesan').addEventListener('click', function() {
+            buatPartikelJatuh(24);
+            document.getElementById('galeri').scrollIntoView({ behavior: 'smooth' });
+            tampilkanPesan('Selamat Hari Ibu, Mamah Ila tercinta! 🌸');
+        });
+
+        /**
+         * Aksi tombol "Tabur Cinta"
+         */
+        function taburCinta(event) {
+            buatPartikelJatuh(20);
+            if (event) {
+                ledakanHati(event.clientX, event.clientY, 12);
+            }
+            const pesan = pesanManis[Math.floor(Math.random() * pesanManis.length)];
+            tampilkanPesan(pesan);
+        }
+
+        /**
+         * Membuka atau menutup surat di dalam amplop
+         */
+        function bukaSurat() {
+            const isiSurat = document.getElementById('isi-surat');
+            const labelBtn = document.getElementById('label-btn-surat');
+            const icon = document.getElementById('envelope-icon');
+
+            const isOpen = isiSurat.classList.toggle('open');
+            if (isOpen) {
+                labelBtn.textContent = 'Tutup Surat';
+                icon.style.transform = 'scale(1.15) rotate(-6deg)';
+                buatPartikelJatuh(15);
+            } else {
+                labelBtn.textContent = 'Buka Amplop Surat';
+                icon.style.transform = 'scale(1) rotate(0deg)';
+            }
+        }
+
+        /**
+         * Aksi tombol "Kirim Peluk Virtual"
+         */
+        function kirimPelukVirtual(event) {
+            totalPelukan++;
+            document.getElementById('hug-counter').textContent = `Sudah ${totalPelukan} pelukan hangat dikirim hari ini`;
+
+            const rect = event.currentTarget.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            ledakanHati(centerX, centerY, 18);
+
+            const pesan = pesanManis[Math.floor(Math.random() * pesanManis.length)];
+            tampilkanPesan(pesan);
+        }
+
+        // Munculkan sedikit kelopak bunga lembut saat halaman pertama kali dibuka
+        window.addEventListener('load', () => {
+            buatPartikelJatuh(10);
+        });
+    </script>
+</body>
+</html>
